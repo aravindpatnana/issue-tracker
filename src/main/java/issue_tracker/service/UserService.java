@@ -23,6 +23,7 @@ public class UserService {
             throw new RuntimeException("Username already exists");
         }
 
+        user.setRole("USER");
         user.setPassword(passwordEncoder.encode(user.getPassword()));
 
         return userRepository.save(user);

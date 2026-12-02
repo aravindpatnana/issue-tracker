@@ -14,15 +14,16 @@ public class JwtService {
             "MyVerySecretKeyForIssueTrackerProject2026!".getBytes()
     );
 
-    public String generateToken(String username) {
+    public String generateToken(String username, String role) {
 
-        return Jwts.builder()
-                .subject(username)
-                .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + 86400000))
-                .signWith(secretKey)
-                .compact();
-    }
+    return Jwts.builder()
+            .subject(username)
+            .claim("role", role)
+            .issuedAt(new Date())
+            .expiration(new Date(System.currentTimeMillis() + 86400000))
+            .signWith(secretKey)
+            .compact();
+}
 
     public String extractUsername(String token) {
 
@@ -33,4 +34,14 @@ public class JwtService {
                 .getPayload()
                 .getSubject();
     }
+
+    public String extractRole(String token) {
+
+    return Jwts.parser()
+            .verifyWith(secretKey)
+            .build()
+            .parseSignedClaims(token)
+            .getPayload()
+            .get("role", String.class);
+}
 }
