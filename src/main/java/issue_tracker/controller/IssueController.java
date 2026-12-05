@@ -14,6 +14,8 @@ import jakarta.validation.Valid;
 import java.security.Principal;
 import issue_tracker.entity.User;
 import issue_tracker.repository.UserRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 @RestController
 public class IssueController {
@@ -27,8 +29,8 @@ public class IssueController {
 }
 
 @GetMapping("/api/issues")
-public List<Issue> getAllIssues(Principal principal) {
-    return issueService.getIssuesByUsername(principal.getName());
+public Page<Issue> getAllIssues(Principal principal, Pageable pageable) {
+    return issueService.getIssuesByUsername(principal.getName(), pageable);
 }
 
 @PostMapping("/api/issues")

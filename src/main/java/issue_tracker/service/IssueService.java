@@ -6,6 +6,8 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 @Service
 public class IssueService {
@@ -24,8 +26,8 @@ public List<Issue> getAllIssues() {
     return issueRepository.findAll();
 }
 
-public List<Issue> getIssuesByUsername(String username) {
-    return issueRepository.findByUserUsername(username);
+public Page<Issue> getIssuesByUsername(String username, Pageable pageable) {
+    return issueRepository.findByUserUsername(username, pageable);
 }
 
 public Optional<Issue> getIssueById(Long id, String username) {

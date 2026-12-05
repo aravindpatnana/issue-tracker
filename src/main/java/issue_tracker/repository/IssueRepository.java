@@ -2,12 +2,13 @@ package issue_tracker.repository;
 
 import issue_tracker.entity.Issue;
 import org.springframework.data.jpa.repository.JpaRepository;
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import java.util.Optional;
 
 public interface IssueRepository extends JpaRepository<Issue, Long> {
 
-    List<Issue> findByUserUsername(String username);
+    Page<Issue> findByUserUsername(String username, Pageable pageable);
 
     Optional<Issue> findByIdAndUserUsername(Long id, String username);
 }
