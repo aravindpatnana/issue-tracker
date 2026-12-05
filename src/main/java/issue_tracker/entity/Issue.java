@@ -3,6 +3,7 @@ package issue_tracker.entity;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import jakarta.validation.constraints.NotBlank;
+import issue_tracker.entity.User;
 
 @Entity
 public class Issue {
@@ -16,6 +17,9 @@ private String title;
 private String description;
 private String status = "OPEN";
 private String priority = "MEDIUM";
+@ManyToOne
+@JoinColumn(name = "user_id")
+private User user;
 
 private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -65,6 +69,14 @@ public LocalDateTime getCreatedAt() {
 
 public void setCreatedAt(LocalDateTime createdAt) {
     this.createdAt = createdAt;
+}
+
+public User getUser() {
+    return user;
+}
+
+public void setUser(User user) {
+    this.user = user;
 }
 
 }

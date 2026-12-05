@@ -6,7 +6,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
-import java.util.NoSuchElementException;
+
 @Service
 public class IssueService {
   
@@ -24,17 +24,25 @@ public List<Issue> getAllIssues() {
     return issueRepository.findAll();
 }
 
-public Optional<Issue> getIssueById(Long id) {
-    return issueRepository.findById(id);
+public List<Issue> getIssuesByUsername(String username) {
+    return issueRepository.findByUserUsername(username);
 }
 
-public void deleteIssue(Long id) {
-    issueRepository.deleteById(id);
+public Optional<Issue> getIssueById(Long id, String username) {
+    return issueRepository.findByIdAndUserUsername(id, username);
 }
 
-public Issue updateIssue(Long id, Issue updatedIssue) {
-    Issue existingIssue = issueRepository.findById(id)
-.orElseThrow(() -> new NoSuchElementException("Issue not found"));
+public void deleteIssue(Long id, String username) {
+    Issue issue = issueRepository.findByIdAndUserUsername(id, username)
+            .orElseThrow(() -> new NoSuchElementException("Issue not found"));
+
+    issueRepository.delete(issue);
+}
+
+public Issue updateIssue(Long id, Issue updatedIssue, String username) {
+    Issue existingIssue = issueRepository.findByIdAndUserUsername(id, username)
+            .orElseThrow(() -> new NoSuchElementException("Issue not found"));
+
     existingIssue.setTitle(updatedIssue.getTitle());
     existingIssue.setDescription(updatedIssue.getDescription());
     existingIssue.setStatus(updatedIssue.getStatus());

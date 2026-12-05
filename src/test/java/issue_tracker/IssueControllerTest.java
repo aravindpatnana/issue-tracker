@@ -26,14 +26,14 @@ public class IssueControllerTest {
 
     @Test
     void getAllIssuesTest() throws Exception {
-        mockMvc.perform(get("/api/issues"))
-                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/issues").principal(() -> "testuser2"))
+        .andExpect(status().isOk());
     }
 
     @Test
 void getAllIssuesEmptyTest() throws Exception {
-    mockMvc.perform(get("/api/issues"))
-            .andExpect(status().isOk());
+    mockMvc.perform(get("/api/issues").principal(() -> "testuser2"))
+        .andExpect(status().isOk());
 }
 
 @Test
@@ -47,7 +47,7 @@ void createIssueTest() throws Exception {
             }
             """;
 
-    mockMvc.perform(post("/api/issues")
+    mockMvc.perform(post("/api/issues").principal(() -> "testuser2")
             .contentType(MediaType.APPLICATION_JSON)
             .content(issueJson))
             .andExpect(status().isOk())
@@ -56,13 +56,13 @@ void createIssueTest() throws Exception {
 
 @Test
 void getIssueByIdNotFoundTest() throws Exception {
-    mockMvc.perform(get("/api/issues/999999"))
+    mockMvc.perform(get("/api/issues/999999").principal(() -> "testuser2"))
             .andExpect(status().isNotFound());
 }
 @Test
 void deleteIssueTest() throws Exception {
-    mockMvc.perform(delete("/api/issues/999999"))
-            .andExpect(status().isOk());
+    mockMvc.perform(delete("/api/issues/999999").principal(() -> "testuser2"))
+            .andExpect(status().isNotFound());
 }
 
 @Test
@@ -76,7 +76,7 @@ void updateIssueTest() throws Exception {
             }
             """;
 
-    mockMvc.perform(put("/api/issues/999999")
+    mockMvc.perform(put("/api/issues/999999").principal(() -> "testuser2")
             .contentType(MediaType.APPLICATION_JSON)
             .content(issueJson))
             .andExpect(status().isNotFound());
