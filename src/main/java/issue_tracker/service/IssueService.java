@@ -29,6 +29,14 @@ public List<Issue> getAllIssues() {
 public Page<Issue> getIssuesByUsername(String username, Pageable pageable) {
     return issueRepository.findByUserUsername(username, pageable);
 }
+public Page<Issue> getIssuesByUsernameAndStatus(
+        String username,
+        String status,
+        Pageable pageable) {
+
+    return issueRepository.findByUserUsernameAndStatusIgnoreCase(
+            username, status, pageable);
+}
 
 public Optional<Issue> getIssueById(Long id, String username) {
     return issueRepository.findByIdAndUserUsername(id, username);

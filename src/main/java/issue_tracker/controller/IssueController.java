@@ -1,3 +1,4 @@
+
 package issue_tracker.controller;
 
 import issue_tracker.dto.IssueResponse;
@@ -13,9 +14,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import jakarta.validation.Valid;
 import java.security.Principal;
+import java.util.NoSuchElementException;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -33,16 +36,27 @@ public class IssueController {
         this.userRepository = userRepository;
     }
 
+    // Get all issues, with optional status filtering and pagination
     @GetMapping("/api/issues")
     public Page<IssueResponse> getAllIssues(
             Principal principal,
-            Pageable pageable) {
+            Pageable pageable,
+            @RequestParam(required = false) String status) {
 
-        return issueService
-                .getIssuesByUsername(principal.getName(), pageable)
-                .map(IssueResponse::from);
+        Page<Issue> issues;
+
+        if (status == null || status.isBlank()) {
+            issues = issueService.getIssuesByUsername(
+                    principal.getName(), pageable);
+        } else {
+            issues = issueService.getIssuesByUsernameAndStatus(
+                    principal.getName(), status, pageable);
+        }
+
+        return issues.map(IssueResponse::from);
     }
 
+    // Create a new issue
     @PostMapping("/api/issues")
     public IssueResponse createIssue(
             @Valid @RequestBody Issue issue,
@@ -51,7 +65,7 @@ public class IssueController {
         User user = userRepository
                 .findByUsername(principal.getName())
                 .orElseThrow(() ->
-                        new java.util.NoSuchElementException("User not found"));
+                        new NoSuchElementException("User not found"));
 
         issue.setUser(user);
 
@@ -60,19 +74,21 @@ public class IssueController {
         return IssueResponse.from(savedIssue);
     }
 
+    // Get one issue by ID
     @GetMapping("/api/issues/{id}")
-    public IssueResponse getIssueById(
-            @PathVariable Long id,
-            Principal principal) {
+public IssueResponse getIssueById(
+        @PathVariable Long id,
+        Principal principal) {
 
-        Issue issue = issueService
-                .getIssueById(id, principal.getName())
-                .orElseThrow(() ->
-                        new java.util.NoSuchElementException("Issue not found"));
+    Issue issue = issueService
+            .getIssueById(id, principal.getName())
+            .orElseThrow(() ->
+                    new NoSuchElementException("Issue not found"));
 
-        return IssueResponse.from(issue);
-    }
+    return IssueResponse.from(issue);
+}
 
+    // Delete an issue
     @DeleteMapping("/api/issues/{id}")
     public void deleteIssue(
             @PathVariable Long id,
@@ -81,6 +97,7 @@ public class IssueController {
         issueService.deleteIssue(id, principal.getName());
     }
 
+    // Update an issue
     @PutMapping("/api/issues/{id}")
     public IssueResponse updateIssue(
             @PathVariable Long id,
