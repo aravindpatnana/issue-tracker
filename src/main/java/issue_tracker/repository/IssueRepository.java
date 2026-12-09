@@ -15,4 +15,9 @@ public interface IssueRepository extends JpaRepository<Issue, Long> {
         String username,
         String status,
         Pageable pageable);
+
+        Page<Issue> findByUserUsernameAndPriorityIgnoreCase(
+        String username,
+        String priority,
+        Pageable pageable);
 }

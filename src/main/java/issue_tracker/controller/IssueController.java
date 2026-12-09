@@ -36,21 +36,27 @@ public class IssueController {
         this.userRepository = userRepository;
     }
 
-    // Get all issues, with optional status filtering and pagination
+    // Get all issues with optional status or priority filtering
     @GetMapping("/api/issues")
     public Page<IssueResponse> getAllIssues(
             Principal principal,
             Pageable pageable,
-            @RequestParam(required = false) String status) {
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String priority) {
 
         Page<Issue> issues;
 
-        if (status == null || status.isBlank()) {
-            issues = issueService.getIssuesByUsername(
-                    principal.getName(), pageable);
-        } else {
+        if (status != null && !status.isBlank()) {
             issues = issueService.getIssuesByUsernameAndStatus(
                     principal.getName(), status, pageable);
+
+        } else if (priority != null && !priority.isBlank()) {
+            issues = issueService.getIssuesByUsernameAndPriority(
+                    principal.getName(), priority, pageable);
+
+        } else {
+            issues = issueService.getIssuesByUsername(
+                    principal.getName(), pageable);
         }
 
         return issues.map(IssueResponse::from);
@@ -76,17 +82,17 @@ public class IssueController {
 
     // Get one issue by ID
     @GetMapping("/api/issues/{id}")
-public IssueResponse getIssueById(
-        @PathVariable Long id,
-        Principal principal) {
+    public IssueResponse getIssueById(
+            @PathVariable Long id,
+            Principal principal) {
 
-    Issue issue = issueService
-            .getIssueById(id, principal.getName())
-            .orElseThrow(() ->
-                    new NoSuchElementException("Issue not found"));
+        Issue issue = issueService
+                .getIssueById(id, principal.getName())
+                .orElseThrow(() ->
+                        new NoSuchElementException("Issue not found"));
 
-    return IssueResponse.from(issue);
-}
+        return IssueResponse.from(issue);
+    }
 
     // Delete an issue
     @DeleteMapping("/api/issues/{id}")

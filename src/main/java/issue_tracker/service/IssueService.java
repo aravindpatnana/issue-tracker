@@ -37,6 +37,13 @@ public Page<Issue> getIssuesByUsernameAndStatus(
     return issueRepository.findByUserUsernameAndStatusIgnoreCase(
             username, status, pageable);
 }
+public Page<Issue> getIssuesByUsernameAndPriority(
+        String username,
+        String priority,
+        Pageable pageable) {
+    return issueRepository.findByUserUsernameAndPriorityIgnoreCase(
+            username, priority, pageable);
+}
 
 public Optional<Issue> getIssueById(Long id, String username) {
     return issueRepository.findByIdAndUserUsername(id, username);
