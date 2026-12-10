@@ -154,6 +154,29 @@ On Linux or macOS:
 ```bash
 ./mvnw clean test
 ```
+## Frontend
+
+The application includes a React frontend built using Vite.
+
+### Frontend Technologies
+- React
+- JavaScript
+- HTML
+- CSS
+- Vite
+
+### Run the Frontend
+
+1. Open a new terminal.
+2. Navigate to the frontend folder:
+   `cd frontend`
+3. Install dependencies:
+   `npm install`
+4. Start the frontend:
+   `npm run dev`
+5. Open http://localhost:5173/
+
+Make sure the Spring Boot backend is running on port 8080.
 
 ## Swagger API Documentation
 
