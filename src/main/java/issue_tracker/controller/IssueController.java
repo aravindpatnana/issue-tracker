@@ -37,30 +37,40 @@ public class IssueController {
     }
 
     // Get all issues with optional status or priority filtering
-    @GetMapping("/api/issues")
-    public Page<IssueResponse> getAllIssues(
-            Principal principal,
-            Pageable pageable,
-            @RequestParam(required = false) String status,
-            @RequestParam(required = false) String priority) {
+    // Get all issues with optional status and priority filtering
+@GetMapping("/api/issues")
+public Page<IssueResponse> getAllIssues(
+        Principal principal,
+        Pageable pageable,
+        @RequestParam(required = false) String status,
+        @RequestParam(required = false) String priority) {
 
-        Page<Issue> issues;
+    Page<Issue> issues;
 
-        if (status != null && !status.isBlank()) {
-            issues = issueService.getIssuesByUsernameAndStatus(
-                    principal.getName(), status, pageable);
+    if (status != null && !status.isBlank()
+            && priority != null && !priority.isBlank()) {
 
-        } else if (priority != null && !priority.isBlank()) {
-            issues = issueService.getIssuesByUsernameAndPriority(
-                    principal.getName(), priority, pageable);
+        issues = issueService.getIssuesByUsernameAndStatusAndPriority(
+                principal.getName(), status, priority, pageable);
 
-        } else {
-            issues = issueService.getIssuesByUsername(
-                    principal.getName(), pageable);
-        }
+    } else if (status != null && !status.isBlank()) {
 
-        return issues.map(IssueResponse::from);
+        issues = issueService.getIssuesByUsernameAndStatus(
+                principal.getName(), status, pageable);
+
+    } else if (priority != null && !priority.isBlank()) {
+
+        issues = issueService.getIssuesByUsernameAndPriority(
+                principal.getName(), priority, pageable);
+
+    } else {
+
+        issues = issueService.getIssuesByUsername(
+                principal.getName(), pageable);
     }
+
+    return issues.map(IssueResponse::from);
+}
 
     // Create a new issue
     @PostMapping("/api/issues")
